@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>School No. 4 — Life Skills: Having a Good Conversation (pp. 50–51 | 40-Min FEC Studio)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #F4F7FC; color: #0F172A; }
+    .step-navy { background-color: #0B2378; }
+    .step-navy-text { color: #0B2378; }
+    .step-gold { background-color: #F5A623; }
+    .step-ice { background-color: #EEF2FA; }
+    .card-shadow { box-shadow: 0 4px 20px -2px rgba(11, 35, 120, 0.08); }
+    .chip-btn { transition: all 0.15s ease; }
+    .chip-btn:active { transform: scale(0.97); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="step-navy text-white sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl step-gold flex items-center justify-center text-[#0B2378] font-extrabold text-lg shadow">LS</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#F5A623]">FEC 40-Min Protocol • Life Skills (pp. 50–51)</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">Speaking &amp; Creative Project</span>
+          </div>
+          <h1 class="text-sm sm:text-base font-bold leading-tight">Having a Good Conversation — School No. 4, Nukus</h1>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="bg-white/10 p-1 rounded-xl flex items-center">
+          <button id="btnRoleTeacher" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Teacher Control</button>
+          <button id="btnRoleStudent" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Student / Group View</button>
+        </div>
+        <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-xl border border-white/15">
+          <i data-lucide="timer" class="w-4 h-4 text-[#F5A623]"></i>
+          <span id="timerDisplay" class="font-mono text-sm font-bold">05:00</span>
+        </div>
+        <button id="btnSoundToggle" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition" title="Toggle Sound">
+          <i id="soundIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+        <button id="btnExportWork" class="px-3 py-1.5 rounded-xl step-gold text-[#0B2378] font-bold text-xs hover:brightness-105 transition flex items-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Export Class Work</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Teacher Control Strip -->
+    <div id="teacherBar" class="bg-[#071854] border-t border-white/10 px-4 py-2">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-semibold text-blue-200">FEC Controls:</span>
+          <button id="btnLockToggle" class="px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 bg-amber-500/20 text-amber-200 border border-amber-400/40">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            <span id="lockLabel">Locked to Teacher Pace</span>
+          </button>
+          <div class="flex items-center gap-1 bg-white/5 px-2 py-1 rounded-lg">
+            <span class="text-blue-200 mr-1">Stage Timer:</span>
+            <button id="btnTimerStartPause" class="px-2 py-0.5 rounded bg-emerald-500 text-white font-semibold hover:bg-emerald-600">Start</button>
+            <button id="btnTimerReset" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20">Reset</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnLoadDemo" class="px-2.5 py-1 rounded-lg bg-indigo-500/30 hover:bg-indigo-500/50 text-indigo-100 border border-indigo-400/30 font-medium">Preview Demo Group</button>
+          <button id="btnResetAll" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-rose-200 border border-rose-400/30 font-medium">Reset Class</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Group Selector -->
+  <div id="studentBar" class="hidden bg-white border-b border-slate-200 px-4 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Select Group:</span>
+        <div id="groupButtons" class="flex flex-wrap gap-1.5"></div>
+        <input id="inpCustomName" type="text" placeholder="Group members..." class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs w-44" />
+        <button id="btnSaveName" class="px-2.5 py-1 rounded-lg step-navy text-white text-xs font-semibold">Set Name</button>
+      </div>
+      <span id="groupScoreBadge" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">Score: 0 pts</span>
+    </div>
+  </div>
+
+  <!-- 6-Stage FEC Stepper -->
+  <nav class="bg-white border-b border-slate-200 px-4 py-2.5 overflow-x-auto">
+    <div id="stageNav" class="max-w-7xl mx-auto flex items-center gap-1.5 min-w-max"></div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <section id="stageContainer" class="lg:col-span-8 space-y-6"></section>
+
+    <aside class="lg:col-span-4 space-y-5">
+      <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold step-navy-text flex items-center gap-2">
+            <i data-lucide="users" class="w-4 h-4 text-[#F5A623]"></i>
+            <span>Group Submissions &amp; Sketches</span>
+          </h2>
+          <span id="activeCountBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#0B2378]">0/5 Active</span>
+        </div>
+        <div id="groupRoster" class="space-y-2"></div>
+      </div>
+
+      <div class="step-navy text-white rounded-2xl p-5 card-shadow space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#F5A623]">FEC 40-Min Protocol</span>
+          <span id="stageTimeBadge" class="text-xs bg-white/15 px-2 py-0.5 rounded-md font-mono">5 min</span>
+        </div>
+        <p id="protocolNote" class="text-xs text-blue-100 leading-relaxed"></p>
+      </div>
+    </aside>
+  </main>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
+
+  <script>
+    const GROUPS = ['Group 1', 'Group 2', 'Group 3', 'Group 4', 'Group 5'];
+    const STORAGE_KEY = 'school4_lifeskills_conv_v1';
+    const CHANNEL_NAME = 'school4_lifeskills_channel';
+
+    const STAGES = [
+      { id: 0, short: '1. Warm-up (5m)', duration: 300, label: '5 min', title: 'Stage 1: Warm-up — Ex 1 Self-Reflection & Golden Rules', note: 'Students mark True/False on Ex 1 (p. 50) in pairs and discuss the 3 Life Skills conversation rules.' },
+      { id: 1, short: '2. Reading Match (5m)', duration: 300, label: '5 min', title: 'Stage 2: Reading Comprehension — Ex 3 & Ex 4 Matching', note: 'Check main idea (Ex 3) and match the 4 conversation strategy halves (Ex 4, p. 51).' },
+      { id: 2, short: '3. Verbs & Phrases (10m)', duration: 600, label: '10 min', title: 'Stage 3: Ex 5 Verb Collocations & Useful Language', note: 'Complete Ex 5 (speak, answer, show, make, ask, give) and practice Helping Others Speak vs. Interrupting Politely.' },
+      { id: 3, short: '4. Speaking & Ex 10 (10m)', duration: 600, label: '10 min', title: 'Stage 4: Ex 10 Dialogue & Ex 6 Speaking Reflection', note: 'Complete Ali, Jamie & Lily\'s conversation (Ex 10), then write and perform your Ex 6 speaking response.' },
+      { id: 4, short: '5. Time Capsule Art (5m)', duration: 300, label: '5 min', title: 'Stage 5: Creative Project — Draw & Plan Your Time Capsule', note: 'Groups answer the 4 Time Capsule questions (p. 51) and draw their capsule on the interactive sketchpad!' },
+      { id: 5, short: '6. Gallery & Review (5m)', duration: 300, label: '5 min', title: 'Stage 6: Teacher Live Gallery, Sketches & Feedback', note: 'View every group\'s exercises, speaking notes, and Time Capsule drawings side-by-side and award feedback.' }
+    ];
+
+    const EX1_STATEMENTS = [
+      'I talk more than I listen.',
+      'I\'m quiet, so I don\'t want to talk.',
+      'I prefer to talk in pairs than in groups.',
+      'I like to hear different opinions.'
+    ];
+
+    const EX4_MATCHES = [
+      { left: '1. To start a conversation with someone you don\'t know well', ans: 'you can ask them a question.', opts: ['you should ask him/her questions as well as answer.', 'you should interrupt politely.', 'you can ask how they feel.', 'you can ask them a question.'] },
+      { left: '2. To have a good conversation with someone', ans: 'you should ask him/her questions as well as answer.', opts: ['you should ask him/her questions as well as answer.', 'you should interrupt politely.', 'you can ask how they feel.', 'you can ask them a question.'] },
+      { left: '3. To help quiet people to speak', ans: 'you can ask how they feel.', opts: ['you should ask him/her questions as well as answer.', 'you should interrupt politely.', 'you can ask how they feel.', 'you can ask them a question.'] },
+      { left: '4. To give your opinion when other people are talking', ans: 'you should interrupt politely.', opts: ['you should ask him/her questions as well as answer.', 'you should interrupt politely.', 'you can ask how they feel.', 'you can ask them a question.'] }
+    ];
+
+    const EX5_VERBS = [
+      { s: '1. You should always ______ in English in the class.', ans: 'speak' },
+      { s: '2. I couldn\'t ______ a question in the test because it was very difficult.', ans: 'answer' },
+      { s: '3. I wanted to ______ interest in his life, so I asked him about his hometown.', ans: 'show' },
+      { s: '4. Please ______ sure you bring a calculator to class tomorrow.', ans: 'make' },
+      { s: '5. Can I ______ a question? What time does the bus leave?', ans: 'ask' },
+      { s: '6. At the end of the video, you should ______ your opinion.', ans: 'give' }
+    ];
+    const VERB_BOX = ['answer', 'ask', 'give', 'make', 'show', 'speak'];
+
+    const EX10_GAPS = [
+      { label: '(1) Ali: "I think we should choose a small country. ______, Jamie?"', ans: 'What about you', opts: ['What about you', 'Pardon', 'Come on'] },
+      { label: '(2) Ali: "______?" (asking Jamie to explain)', ans: 'Why', opts: ['Excuse me', 'Why', 'Do we all agree'] },
+      { label: '(3) Lily: "______? I think it\'s better to choose a country with interesting history."', ans: 'Excuse me, can I say something', opts: ['Excuse me, can I say something', 'What about you', 'Why'] }
+    ];
+
+    function defaultGroup(g) {
+      return {
+        name: g,
+        score: 0,
+        ex1: {},
+        ex3: null,
+        ex4: {},
+        ex5: {},
+        ex10: {},
+        ex6Text: '',
+        capsuleContainer: '',
+        capsuleDecor: '',
+        capsuleWhere: '',
+        capsuleItems: '',
+        capsuleDrawing: '',
+        teacherFeedback: ''
+      };
+    }
+
+    function createInitialState() {
+      const groups = {};
+      GROUPS.forEach(g => { groups[g] = defaultGroup(g); });
+      return { activeStage: 0, locked: true, timerSeconds: 300, timerRunning: false, groups };
+    }
+
+    let state = createInitialState();
+    let ui = { role: 'teacher', currentGroup: 'Group 1', inspectGroup: 'Group 1', sound: true, brushColor: '#0B2378' };
+    let timerInterval = null;
+    let channel = null;
+    let audioCtx = null;
+
+    try { const s = localStorage.getItem(STORAGE_KEY); if (s) { const p = JSON.parse(s); if (p && p.groups) state = p; } } catch (e) {}
+    try {
+      channel = new BroadcastChannel(CHANNEL_NAME);
+      channel.onmessage = (ev) => {
+        if (ev.data && ev.data.type === 'SYNC') {
+          state = ev.data.payload;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          renderAll();
+        }
+      };
+    } catch (e) {}
+
+    function syncState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      try { if (channel) channel.postMessage({ type: 'SYNC', payload: state }); } catch (e) {}
+    }
+
+    function playTone(type) {
+      if (!ui.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.type = type === 'good' ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(type === 'good' ? 540 : 210, now);
+        osc.frequency.exponentialRampToValueAtTime(type === 'good' ? 780 : 165, now + 0.16);
+        gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.start(now); osc.stop(now + 0.24);
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function fmtTime(sec) { return `${Math.floor(sec / 60).toString().padStart(2, '0')}:${(sec % 60).toString().padStart(2, '0')}`; }
+
+    function updateTimerLoop() {
+      clearInterval(timerInterval);
+      if (state.timerRunning) {
+        timerInterval = setInterval(() => {
+          if (state.timerSeconds > 0) {
+            state.timerSeconds -= 1;
+            document.getElementById('timerDisplay').textContent = fmtTime(state.timerSeconds);
+            if (state.timerSeconds === 0) {
+              state.timerRunning = false; playTone('bad'); showToast('Stage time complete!'); syncState(); renderTop();
+            }
+          }
+        }, 1000);
+      }
+    }
+
+    function renderTop() {
+      const isT = ui.role === 'teacher';
+      document.getElementById('btnRoleTeacher').className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${isT ? 'bg-white text-[#0B2378]' : 'text-white hover:bg-white/10'}`;
+      document.getElementById('btnRoleStudent').className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${!isT ? 'bg-white text-[#0B2378]' : 'text-white hover:bg-white/10'}`;
+      document.getElementById('teacherBar').classList.toggle('hidden', !isT);
+      document.getElementById('studentBar').classList.toggle('hidden', isT);
+      document.getElementById('timerDisplay').textContent = fmtTime(state.timerSeconds);
+      const sb = document.getElementById('btnTimerStartPause');
+      sb.textContent = state.timerRunning ? 'Pause' : 'Start';
+      sb.className = `px-2 py-0.5 rounded font-semibold text-white ${state.timerRunning ? 'bg-amber-500' : 'bg-emerald-500'}`;
+      document.getElementById('lockLabel').textContent = state.locked ? 'Locked to Teacher Pace' : 'Free Explore Unlocked';
+
+      if (!isT) {
+        document.getElementById('groupButtons').innerHTML = GROUPS.map(g => {
+          const active = ui.currentGroup === g;
+          return `<button data-group="${g}" class="px-2.5 py-1 rounded-full text-xs font-semibold border ${active ? 'step-navy text-white border-[#0B2378]' : 'bg-slate-50 text-slate-700 border-slate-200'}">${state.groups[g].name}</button>`;
+        }).join('');
+        document.getElementById('groupScoreBadge').textContent = `Score: ${state.groups[ui.currentGroup].score} pts`;
+      }
+    }
+
+    function renderNav() {
+      const isT = ui.role === 'teacher';
+      document.getElementById('stageNav').innerHTML = STAGES.map((st, idx) => {
+        const active = state.activeStage === idx;
+        const locked = !isT && state.locked && !active;
+        return `<button data-stage="${idx}" ${locked ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-semibold ${active ? 'step-navy text-white' : locked ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${st.short}</button>`;
+      }).join('');
+    }
+
+    function renderSidebar() {
+      const st = STAGES[state.activeStage];
+      document.getElementById('stageTimeBadge').textContent = st.label;
+      document.getElementById('protocolNote').textContent = st.note;
+
+      const activeN = GROUPS.filter(g => {
+        const r = state.groups[g];
+        return r.score > 0 || r.ex6Text || r.capsuleItems || r.capsuleDrawing;
+      }).length;
+      document.getElementById('activeCountBadge').textContent = `${activeN}/5 Active`;
+
+      document.getElementById('groupRoster').innerHTML = GROUPS.map(g => {
+        const r = state.groups[g];
+        const isSel = ui.role === 'teacher' && ui.inspectGroup === g;
+        return `<div data-inspect="${g}" class="p-2.5 rounded-xl border cursor-pointer transition ${isSel ? 'border-[#0B2378] bg-blue-50/60' : 'border-slate-200 hover:bg-slate-50'}">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-800">${r.name}</span>
+            <span class="font-bold text-[#0B2378]">${r.score} pts</span>
+          </div>
+          <div class="mt-1 flex items-center justify-between text-[11px] text-slate-500">
+            <span>${r.capsuleDrawing ? 'Sketch Saved' : 'No sketch yet'}</span>
+            <span>${r.ex6Text ? 'Speaking Ready' : 'Waiting...'}</span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function initCanvasPad(rec, isStu) {
+      const canvas = document.getElementById('capsuleCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (rec.capsuleDrawing) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        img.src = rec.capsuleDrawing;
+      }
+
+      if (!isStu) return;
+      let drawing = false;
+      function getPos(ev) {
+        const r = canvas.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        return { x: (clientX - r.left) * (canvas.width / r.width), y: (clientY - r.top) * (canvas.height / r.height) };
+      }
+      function start(ev) { drawing = true; const p = getPos(ev); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
+      function move(ev) {
+        if (!drawing) return;
+        ev.preventDefault();
+        const p = getPos(ev);
+        ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = ui.brushColor;
+        ctx.lineTo(p.x, p.y); ctx.stroke();
+      }
+      function stop() {
+        if (!drawing) return;
+        drawing = false;
+        state.groups[ui.currentGroup].capsuleDrawing = canvas.toDataURL('image/png');
+        syncState();
+        renderSidebar();
+      }
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', stop);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      window.addEventListener('touchend', stop);
+    }
+
+    function renderStage() {
+      const st = STAGES[state.activeStage];
+      const grp = ui.role === 'student' ? ui.currentGroup : ui.inspectGroup;
+      const rec = state.groups[grp];
+      const isStu = ui.role === 'student';
+      let html = '';
+
+      if (state.activeStage === 0) {
+        html = `
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1">
+            <div class="font-bold uppercase tracking-wider">Life Skills: 3 Golden Rules (p. 50)</div>
+            <div>1. When only one person talks, it is not a conversation! • 2. Some people are quiet, some talk more. • 3. A good conversation includes everyone.</div>
+          </div>
+          <div class="space-y-2.5">
+            <h3 class="text-sm font-bold step-navy-text">Exercise 1: True (T) or False (F) for You? ${!isStu ? `(Viewing ${rec.name})` : ''}</h3>
+            ${EX1_STATEMENTS.map((s, i) => {
+              const v = rec.ex1[i];
+              return `<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs">
+                <span class="font-medium text-slate-800">${i + 1}. ${s}</span>
+                <div class="flex gap-1.5">
+                  <button data-ex1="${i}" data-val="T" ${!isStu ? 'disabled' : ''} class="px-3 py-1 rounded-lg border font-bold ${v === 'T' ? 'step-navy text-white border-[#0B2378]' : 'bg-white text-slate-700 border-slate-200'}">True</button>
+                  <button data-ex1="${i}" data-val="F" ${!isStu ? 'disabled' : ''} class="px-3 py-1 rounded-lg border font-bold ${v === 'F' ? 'step-navy text-white border-[#0B2378]' : 'bg-white text-slate-700 border-slate-200'}">False</button>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        `;
+      } else if (state.activeStage === 1) {
+        const ex3Opts = ['a) speak more clearly.', 'b) improve your conversation skills.', 'c) ask questions.', 'd) make more friends.'];
+        html = `
+          <div class="p-3.5 rounded-xl step-ice border border-blue-100 space-y-2">
+            <div class="text-xs font-bold step-navy-text">Exercise 3: The text "Good conversations" explains how to...</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              ${ex3Opts.map((op, i) => {
+                let cls = 'bg-white border-slate-200 text-slate-700';
+                if (rec.ex3 !== null) {
+                  if (i === 1) cls = 'bg-emerald-100 border-emerald-500 text-emerald-900 font-bold';
+                  else if (rec.ex3 === i) cls = 'bg-rose-100 border-rose-400 text-rose-900';
+                }
+                return `<button data-ex3="${i}" ${!isStu || rec.ex3 !== null ? 'disabled' : ''} class="chip-btn px-3 py-2 rounded-lg border text-xs text-left ${cls}">${op}</button>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="space-y-2.5">
+            <h3 class="text-sm font-bold step-navy-text">Exercise 4: Match the Two Halves of the Sentences (p. 51)</h3>
+            ${EX4_MATCHES.map((item, mi) => {
+              const ch = rec.ex4[mi];
+              return `<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                <div class="text-xs font-semibold text-slate-800">${item.left}...</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  ${item.opts.map(op => {
+                    let cls = 'bg-white border-slate-200 text-slate-700';
+                    if (ch !== undefined) {
+                      if (op === item.ans) cls = 'bg-emerald-100 border-emerald-500 text-emerald-900 font-bold';
+                      else if (ch === op) cls = 'bg-rose-100 border-rose-400 text-rose-900';
+                    }
+                    return `<button data-ex4q="${mi}" data-ex4o="${op.replace(/"/g, '&quot;')}" ${!isStu || ch !== undefined ? 'disabled' : ''} class="chip-btn px-2.5 py-1.5 rounded-lg border text-[11px] text-left ${cls}">${op}</button>`;
+                  }).join('')}
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        `;
+      } else if (state.activeStage === 2) {
+        html = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl step-ice border border-blue-100"><strong class="step-navy-text block mb-1">Helping others to speak:</strong>Do we all agree? • What about you? • Come on! • Why?</div>
+            <div class="p-3 rounded-xl step-ice border border-blue-100"><strong class="step-navy-text block mb-1">Interrupting politely:</strong>Excuse me • Can I say something? • Pardon?</div>
+          </div>
+          <div class="space-y-2.5">
+            <h3 class="text-sm font-bold step-navy-text">Exercise 5: Complete with a Verb (answer, ask, give, make, show, speak)</h3>
+            ${EX5_VERBS.map((item, vi) => {
+              const ch = rec.ex5[vi];
+              return `<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                <div class="text-xs font-semibold text-slate-800">${item.s}</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${VERB_BOX.map(v => {
+                    let cls = 'bg-white border-slate-200 text-slate-700';
+                    if (ch !== undefined) {
+                      if (v === item.ans) cls = 'bg-emerald-100 border-emerald-500 text-emerald-900 font-bold';
+                      else if (ch === v) cls = 'bg-rose-100 border-rose-400 text-rose-900';
+                    }
+                    return `<button data-ex5q="${vi}" data-ex5v="${v}" ${!isStu || ch !== undefined ? 'disabled' : ''} class="chip-btn px-2.5 py-1 rounded-lg border text-xs ${cls}">${v}</button>`;
+                  }).join('')}
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        `;
+      } else if (state.activeStage === 3) {
+        html = `
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold step-navy-text">Exercise 10: Complete Ali, Jamie &amp; Lily's Conversation (p. 51)</h3>
+            ${EX10_GAPS.map((item, gi) => {
+              const ch = rec.ex10[gi];
+              return `<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                <div class="text-xs font-semibold text-slate-800">${item.label}</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${item.opts.map(op => {
+                    let cls = 'bg-white border-slate-200 text-slate-700';
+                    if (ch !== undefined) {
+                      if (op === item.ans) cls = 'bg-emerald-100 border-emerald-500 text-emerald-900 font-bold';
+                      else if (ch === op) cls = 'bg-rose-100 border-rose-400 text-rose-900';
+                    }
+                    return `<button data-ex10q="${gi}" data-ex10o="${op.replace(/"/g, '&quot;')}" ${!isStu || ch !== undefined ? 'disabled' : ''} class="chip-btn px-2.5 py-1.5 rounded-lg border text-xs ${cls}">${op}</button>`;
+                  }).join('')}
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+          <div class="space-y-2 pt-2">
+            <label class="text-xs font-bold step-navy-text">Exercise 6 (Speaking &amp; Writing): Tell your partner about a time you preferred to listen and a time you wanted to speak:</label>
+            <textarea id="txtEx6" rows="3" ${!isStu ? 'readonly' : ''} class="w-full p-3 rounded-xl border border-slate-300 text-sm" placeholder="I usually prefer to... For example, last week...">${rec.ex6Text}</textarea>
+            ${isStu ? `<button id="btnSaveEx6" class="px-4 py-2 rounded-xl step-navy text-white text-xs font-bold">Submit Speaking Note (+15 pts)</button>` : ''}
+          </div>
+        `;
+      } else if (state.activeStage === 4) {
+        html = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-2.5 text-xs">
+              <div class="font-bold step-navy-text uppercase tracking-wider">Time Capsule Group Plan (Open in 2 Years!)</div>
+              <div><label class="font-semibold block mb-1">1. Container (box, bag, tin):</label><input id="inpCap1" ${!isStu ? 'readonly' : ''} value="${(rec.capsuleContainer || '').replace(/"/g, '&quot;')}" class="w-full p-2 rounded-lg border border-slate-300" placeholder="e.g., Metal tin box" /></div>
+              <div><label class="font-semibold block mb-1">2. Decoration &amp; label:</label><input id="inpCap2" ${!isStu ? 'readonly' : ''} value="${(rec.capsuleDecor || '').replace(/"/g, '&quot;')}" class="w-full p-2 rounded-lg border border-slate-300" placeholder="e.g., Blue & gold stickers, 'Open 2028'" /></div>
+              <div><label class="font-semibold block mb-1">3. Where will you keep it?</label><input id="inpCap3" ${!isStu ? 'readonly' : ''} value="${(rec.capsuleWhere || '').replace(/"/g, '&quot;')}" class="w-full p-2 rounded-lg border border-slate-300" placeholder="e.g., School No. 4 library shelf" /></div>
+              <div><label class="font-semibold block mb-1">4. What will you put inside?</label><textarea id="inpCap4" rows="2" ${!isStu ? 'readonly' : ''} class="w-full p-2 rounded-lg border border-slate-300" placeholder="Photos, letters to our 2028 selves, class badges...">${rec.capsuleItems}</textarea></div>
+              ${isStu ? `<button id="btnSaveCapsule" class="px-4 py-2 rounded-xl step-gold text-[#0B2378] font-bold">Save Time Capsule Plan (+25 pts)</button>` : ''}
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold step-navy-text">Draw Your Time Capsule:</span>
+                ${isStu ? `
+                  <div class="flex items-center gap-1.5">
+                    <button data-color="#0B2378" class="w-5 h-5 rounded-full bg-[#0B2378] border border-slate-300"></button>
+                    <button data-color="#F5A623" class="w-5 h-5 rounded-full bg-[#F5A623] border border-slate-300"></button>
+                    <button data-color="#059669" class="w-5 h-5 rounded-full bg-emerald-600 border border-slate-300"></button>
+                    <button id="btnClearCanvas" class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-semibold">Clear</button>
+                  </div>
+                ` : ''}
+              </div>
+              <canvas id="capsuleCanvas" width="380" height="260" class="w-full rounded-xl border-2 border-dashed border-slate-300 bg-white touch-none"></canvas>
+            </div>
+          </div>
+        `;
+      } else {
+        html = `
+          <div class="space-y-4">
+            <h3 class="text-sm font-bold step-navy-text">All Groups' Speaking Notes &amp; Time Capsule Creative Projects</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${GROUPS.map(g => {
+                const gr = state.groups[g];
+                return `<div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold step-navy-text">${gr.name}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">${gr.score} pts</span>
+                  </div>
+                  ${gr.capsuleDrawing ? `<img src="${gr.capsuleDrawing}" alt="${gr.name} Time Capsule" class="w-full h-36 object-contain bg-white rounded-lg border border-slate-200" />` : `<div class="w-full h-24 rounded-lg border border-dashed border-slate-300 bg-white flex items-center justify-center text-slate-400">No drawing yet</div>`}
+                  <div><strong>Capsule:</strong> ${gr.capsuleContainer || '-'} | <strong>Inside:</strong> ${gr.capsuleItems || '-'}</div>
+                  <div><strong>Ex 6 Speaking:</strong> ${gr.ex6Text || '-'}</div>
+                  ${ui.role === 'teacher' ? `
+                    <div class="flex gap-1.5 pt-1">
+                      <input data-fb-inp="${g}" type="text" value="${(gr.teacherFeedback || '').replace(/"/g, '&quot;')}" class="flex-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white" placeholder="Feedback for ${gr.name}..." />
+                      <button data-save-fb="${g}" class="px-2.5 py-1 rounded-lg step-navy text-white font-semibold">Save</button>
+                    </div>
+                  ` : `<div class="text-emerald-800 font-medium"><strong>Teacher Feedback:</strong> ${gr.teacherFeedback || 'Pending'}</div>`}
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('stageContainer').innerHTML = `
+        <div class="bg-white rounded-2xl p-5 sm:p-6 card-shadow border border-slate-100 space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#F5A623]">${st.label} • Life Skills (pp. 50–51)</span>
+              <h2 class="text-lg sm:text-xl font-extrabold step-navy-text">${st.title}</h2>
+            </div>
+            ${ui.role === 'teacher' ? `
+              <div class="flex items-center gap-2">
+                <button id="btnPrev" ${state.activeStage === 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold disabled:opacity-40">Prev</button>
+                <button id="btnNext" ${state.activeStage === STAGES.length - 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl step-navy text-white text-xs font-semibold disabled:opacity-40">Next Stage</button>
+              </div>
+            ` : ''}
+          </div>
+          ${html}
+        </div>
+      `;
+      if (state.activeStage === 4) initCanvasPad(rec, isStu);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderAll() { renderTop(); renderNav(); renderStage(); renderSidebar(); if (window.lucide) lucide.createIcons(); }
+
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest('button, [data-inspect]');
+      if (!t) return;
+      if (t.id === 'btnRoleTeacher') { ui.role = 'teacher'; renderAll(); }
+      else if (t.id === 'btnRoleStudent') { ui.role = 'student'; renderAll(); }
+      else if (t.id === 'btnSoundToggle') { ui.sound = !ui.sound; document.getElementById('soundIcon').setAttribute('data-lucide', ui.sound ? 'volume-2' : 'volume-x'); if (window.lucide) lucide.createIcons(); }
+      else if (t.id === 'btnLockToggle') { state.locked = !state.locked; syncState(); renderAll(); }
+      else if (t.id === 'btnTimerStartPause') { state.timerRunning = !state.timerRunning; updateTimerLoop(); syncState(); renderTop(); }
+      else if (t.id === 'btnTimerReset') { state.timerSeconds = STAGES[state.activeStage].duration; state.timerRunning = false; updateTimerLoop(); syncState(); renderTop(); }
+      else if (t.id === 'btnPrev' && state.activeStage > 0) { state.activeStage -= 1; state.timerSeconds = STAGES[state.activeStage].duration; state.timerRunning = false; updateTimerLoop(); syncState(); renderAll(); }
+      else if (t.id === 'btnNext' && state.activeStage < STAGES.length - 1) { state.activeStage += 1; state.timerSeconds = STAGES[state.activeStage].duration; state.timerRunning = false; updateTimerLoop(); syncState(); renderAll(); }
+      else if (t.dataset.stage !== undefined) {
+        const idx = parseInt(t.dataset.stage, 10);
+        if (ui.role === 'teacher' || !state.locked) { state.activeStage = idx; state.timerSeconds = STAGES[idx].duration; state.timerRunning = false; updateTimerLoop(); if (ui.role === 'teacher') syncState(); renderAll(); }
+      }
+      else if (t.dataset.group) { ui.currentGroup = t.dataset.group; renderAll(); }
+      else if (t.dataset.inspect && ui.role === 'teacher') { ui.inspectGroup = t.dataset.inspect; renderAll(); }
+      else if (t.id === 'btnSaveName') {
+        const val = document.getElementById('inpCustomName').value.trim();
+        if (val) { state.groups[ui.currentGroup].name = val; syncState(); renderAll(); showToast(`Group named ${val}`); }
+      }
+      else if (t.dataset.ex1 !== undefined) {
+        state.groups[ui.currentGroup].ex1[t.dataset.ex1] = t.dataset.val;
+        syncState(); renderStage();
+      }
+      else if (t.dataset.ex3 !== undefined) {
+        const idx = parseInt(t.dataset.ex3, 10), rec = state.groups[ui.currentGroup];
+        if (rec.ex3 === null) { rec.ex3 = idx; if (idx === 1) { rec.score += 10; playTone('good'); } else playTone('bad'); syncState(); renderAll(); }
+      }
+      else if (t.dataset.ex4q !== undefined) {
+        const qi = parseInt(t.dataset.ex4q, 10), op = t.dataset.ex4o, rec = state.groups[ui.currentGroup];
+        if (rec.ex4[qi] === undefined) { rec.ex4[qi] = op; if (op === EX4_MATCHES[qi].ans) { rec.score += 10; playTone('good'); } else playTone('bad'); syncState(); renderAll(); }
+      }
+      else if (t.dataset.ex5q !== undefined) {
+        const vi = parseInt(t.dataset.ex5q, 10), v = t.dataset.ex5v, rec = state.groups[ui.currentGroup];
+        if (rec.ex5[vi] === undefined) { rec.ex5[vi] = v; if (v === EX5_VERBS[vi].ans) { rec.score += 10; playTone('good'); } else playTone('bad'); syncState(); renderAll(); }
+      }
+      else if (t.dataset.ex10q !== undefined) {
+        const gi = parseInt(t.dataset.ex10q, 10), op = t.dataset.ex10o, rec = state.groups[ui.currentGroup];
+        if (rec.ex10[gi] === undefined) { rec.ex10[gi] = op; if (op === EX10_GAPS[gi].ans) { rec.score += 10; playTone('good'); } else playTone('bad'); syncState(); renderAll(); }
+      }
+      else if (t.id === 'btnSaveEx6') {
+        const rec = state.groups[ui.currentGroup], wasEmpty = !rec.ex6Text;
+        rec.ex6Text = document.getElementById('txtEx6').value.trim();
+        if (wasEmpty && rec.ex6Text) rec.score += 15;
+        playTone('good'); syncState(); renderAll(); showToast('Speaking note saved!');
+      }
+      else if (t.dataset.color) { ui.brushColor = t.dataset.color; showToast('Brush color changed'); }
+      else if (t.id === 'btnClearCanvas') {
+        const c = document.getElementById('capsuleCanvas');
+        if (c) { const ctx = c.getContext('2d'); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, c.width, c.height); state.groups[ui.currentGroup].capsuleDrawing = ''; syncState(); renderSidebar(); }
+      }
+      else if (t.id === 'btnSaveCapsule') {
+        const rec = state.groups[ui.currentGroup], wasEmpty = !rec.capsuleItems;
+        rec.capsuleContainer = document.getElementById('inpCap1').value.trim();
+        rec.capsuleDecor = document.getElementById('inpCap2').value.trim();
+        rec.capsuleWhere = document.getElementById('inpCap3').value.trim();
+        rec.capsuleItems = document.getElementById('inpCap4').value.trim();
+        if (wasEmpty && rec.capsuleItems) { rec.score += 25; if (window.confetti) confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } }); }
+        playTone('good'); syncState(); renderAll(); showToast('Time Capsule saved!');
+      }
+      else if (t.dataset.saveFb) {
+        const g = t.dataset.saveFb, inp = document.querySelector(`[data-fb-inp="${g}"]`);
+        if (inp) { state.groups[g].teacherFeedback = inp.value.trim(); syncState(); showToast(`Feedback saved for ${state.groups[g].name}`); }
+      }
+      else if (t.id === 'btnExportWork') {
+        const blob = new Blob([JSON.stringify({ unit: 'Prepare_LifeSkills_Having_A_Good_Conversation_pp50_51', exportedAt: new Date().toISOString(), groups: state.groups }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob); const a = document.createElement('a');
+        a.href = url; a.download = 'School4_LifeSkills_Conversation_Records.json'; a.click(); URL.revokeObjectURL(url);
+        showToast('Class records downloaded!');
+      }
+      else if (t.id === 'btnLoadDemo') {
+        state.groups['Group 1'] = { ...defaultGroup('Group 1 (Sardar & Ali)'), score: 110, ex3: 1, ex6Text: 'I usually prefer to listen first, then I ask "What about you?" to include quiet classmates.', capsuleContainer: 'Painted metal tin box', capsuleDecor: 'Blue & gold School #4 stars, "Open Dec 2028"', capsuleWhere: 'School No. 4 Library Cabinet', capsuleItems: 'Our B2 study goals, group photo, and English Club badge', teacherFeedback: 'Great polite interrupting phrases and creative capsule!' };
+        syncState(); renderAll(); showToast('Demo group loaded!');
+      }
+      else if (t.id === 'btnResetAll') { state = createInitialState(); syncState(); renderAll(); showToast('Class reset!'); }
+    });
+
+    window.addEventListener('load', () => { renderAll(); updateTimerLoop(); });
+  </script>
+</body>
+</html>
